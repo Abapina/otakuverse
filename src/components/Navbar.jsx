@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { Menu, Search, X } from 'lucide-react';
 import Logo from './Logo.jsx';
 import SearchOverlay from './SearchOverlay.jsx';
+import AlertsButton from './AlertsButton.jsx';
 
 export const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
@@ -67,6 +68,7 @@ export default function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2">
+            <AlertsButton />
             <button
               onClick={() => setSearchOpen(true)}
               className="group flex items-center gap-2 rounded-xl border border-line bg-panel/70 px-3 py-2 text-sm text-muted transition hover:border-primary/50 hover:text-white"

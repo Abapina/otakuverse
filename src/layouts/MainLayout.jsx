@@ -1,6 +1,7 @@
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
 import Footer from '../components/Footer.jsx';
+import NewsAlerts from '../components/NewsAlerts.jsx';
 
 export default function MainLayout() {
   const { pathname } = useLocation();
@@ -16,6 +17,7 @@ export default function MainLayout() {
       </main>
       <Footer />
       <ScrollRestoration />
+      <NewsAlerts />
     </div>
   );
 }

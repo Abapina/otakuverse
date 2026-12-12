@@ -78,6 +78,18 @@ The news is live. `lib/news.js` reads the public RSS feeds of **Anime News Netwo
 
 To add a source, add its RSS URL to `SOURCES` in `lib/news.js`.
 
+## News alerts (browser notifications)
+
+The bell in the navbar turns on notifications for new stories. Visitors can limit them to some categories and send themselves a test alert.
+
+- **How it works.** While alerts are on, the site checks `/api/news` every 10 minutes (the same rhythm the feeds update on). Stories it hasn't seen before become notifications; more than 3 at once become one summary. Seen story ids are kept in localStorage, so turning alerts on doesn't flood you with old news.
+- **Clicking an alert** opens that story (or the News page for a summary).
+- **Service worker.** `public/sw.js` only shows notifications and handles clicks (Android Chrome requires this). It caches nothing. Where a browser won't run it, desktop-style notifications are used instead.
+- **Limit.** Alerts arrive while OTAKUVERSE is open in a tab (the tab can be in the background). Alerts with the site closed would need Web Push: a push service plus a database of subscribers, which this free, database-free version leaves out.
+- **iPhone.** Safari only allows notifications for sites added to the Home Screen.
+
+Code: `src/services/notifications.js` (settings, permission, seen stories), `src/components/NewsAlerts.jsx` (watcher), `src/components/AlertsButton.jsx` (bell and panel).
+
 ## Design system
 
 | Token | Value |
