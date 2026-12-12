@@ -1,22 +1,39 @@
 import { useState } from 'react';
 import ArticleCover from './ArticleCover.jsx';
 
-/** A story's own picture, or generated category artwork if it has none (or it fails to load). */
+// Sources whose feeds have no pictures: the server looks up the article's share picture.
+const LOOKUP_SOURCES = new Set(['ann', 'mal']);
+
+function imageUrl(story) {
+  if (story.image) return story.image;
+  if (LOOKUP_SOURCES.has(story.source) && story.link) return `/api/story-image?url=${encodeURIComponent(story.link)}`;
+  return null;
+}
+
+/**
+ * A story's picture. Generated category artwork shows underneath while it loads,
+ * and stays if the story has no picture or it fails to load.
+ */
 export default function StoryImage({ story, className = '', size = 'md', imgClassName = '' }) {
-  const [failed, setFailed] = useState(false);
-  if (!story.image || failed) {
+  const src = imageUrl(story);
+  const [state, setState] = useState('loading'); // loading | loaded | failed
+
+  if (!src || state === 'failed') {
     return <ArticleCover category={story.category} label={story.sourceName} size={size} className={className} />;
   }
   return (
-    <div className={`overflow-hidden bg-panel ${className}`}>
+    <div className={`relative overflow-hidden bg-panel ${className}`}>
+      {state !== 'loaded' && <ArticleCover category={story.category} label={story.sourceName} size={size} className="absolute inset-0" />}
       <img
-        src={story.image}
+        key={src}
+        src={src}
         alt=""
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
-        onError={() => setFailed(true)}
-        className={`h-full w-full object-cover ${imgClassName}`}
+        onLoad={() => setState('loaded')}
+        onError={() => setState('failed')}
+        className={`relative h-full w-full object-cover transition-opacity duration-500 ${state === 'loaded' ? 'opacity-100' : 'opacity-0'} ${imgClassName}`}
       />
     </div>
   );

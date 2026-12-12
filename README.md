@@ -38,7 +38,9 @@ Search is in the navbar: click the icon, or press `/` or `Ctrl+K`.
 
 ```
 api/news.js     Vercel function: GET /api/news
+api/story-image.js  share picture for stories whose feed has none
 lib/news.js     reads, merges and categorises the RSS feeds
+lib/storyImage.js  finds an article's og:image
 src/
   components/   reusable UI: Navbar, Footer, SearchOverlay, AnimeCard, RankRow, NewsCard,
                 ArticleCover, FilterSelect, skeletons, error and empty states…
@@ -71,7 +73,7 @@ The news is live. `lib/news.js` reads the public RSS feeds of **Anime News Netwo
 - **Few requests.** The function keeps results for 10 minutes and Vercel's CDN caches the response, so the feeds are read at most every few minutes however many people visit.
 - **Auto-refresh.** Open pages fetch new stories every 10 minutes and when you come back to the tab. Stories from the last 6 hours get a "New" badge.
 - **Categories.** Each headline is sorted into Announcements, Industry, Manga, Reviews, Events or News by keywords (`RULES` in `lib/news.js`). Edit the rules to change how stories are sorted.
-- **Rights.** Only headlines, short summaries and feed images are shown, and every story links to the original article. Stories without a picture get generated artwork (`ArticleCover.jsx`).
+- **Rights.** Only headlines, short summaries and feed images are shown, and every story links to the original article. Anime News Network's feed has no pictures, so `api/story-image.js` looks up each article's share picture (`og:image`). It reads only the top of the page, only for ANN and MyAnimeList links, and only when a card is on screen, and Vercel caches the answer for a week. Stories still without a picture get generated artwork (`ArticleCover.jsx`).
 - **Old links.** A story's page works while the story is in the feed (about a week). After that the page says so and points to today's news.
 
 To add a source, add its RSS URL to `SOURCES` in `lib/news.js`.
