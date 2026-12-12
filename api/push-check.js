@@ -33,7 +33,7 @@ export default async function handler(req, res) {
     }
     // ?test=1 sends the newest story to every subscriber, to check that alerts arrive.
     if (req.query?.test === '1') {
-      const delivery = await deliver(news.items.slice(0, 1));
+      const delivery = await deliver(news.items.slice(0, 1), { ignoreCategories: true });
       res.status(200).json({ test: true, story: news.items[0].title, delivery });
       return;
     }
