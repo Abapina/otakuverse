@@ -15,7 +15,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <Home /> },
       { path: '/news', element: <News /> },
-      { path: '/news/:slug', element: <Article /> },
+      { path: '/news/:id', element: <Article /> },
       { path: '/trending', element: <Trending /> },
       { path: '/upcoming', element: <Upcoming /> },
       { path: '/discover', element: <Discover /> },

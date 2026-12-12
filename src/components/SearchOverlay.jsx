@@ -5,10 +5,10 @@ import ImageWithFallback from './ImageWithFallback.jsx';
 import { useAsync } from '../hooks/useAsync.js';
 import { useDebounce } from '../hooks/useDebounce.js';
 import { searchAnime } from '../services/animeService.js';
-import { getArticles } from '../services/newsService.js';
+import { filterNews, getNews } from '../services/newsService.js';
 import { animeMeta, animePath } from '../services/format.js';
 
-/** Full-screen search: live anime results (Jikan/AniList) plus matching articles. */
+/** Full-screen search: live anime results (Jikan/AniList) plus matching news stories. */
 export default function SearchOverlay({ open, onClose }) {
   const [q, setQ] = useState('');
   const input = useRef(null);
@@ -16,7 +16,8 @@ export default function SearchOverlay({ open, onClose }) {
   const term = useDebounce(q.trim(), 400);
 
   const { data, loading, error } = useAsync(() => (term.length >= 2 ? searchAnime({ q: term, limit: 6 }) : Promise.resolve(null)), [term]);
-  const articles = term.length >= 2 ? getArticles({ q: term }).slice(0, 3) : [];
+  const news = useAsync(() => (term.length >= 2 ? getNews().catch(() => null) : Promise.resolve(null)), [term]);
+  const articles = term.length >= 2 && news.data ? filterNews(news.data.items, { q: term }).slice(0, 4) : [];
 
   useEffect(() => {
     if (!open) return;
@@ -50,9 +51,9 @@ export default function SearchOverlay({ open, onClose }) {
             ref={input}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search anime or articles…"
+            placeholder="Search anime or news…"
             className="h-14 flex-1 bg-transparent text-base text-white placeholder:text-faint focus:outline-none"
-            aria-label="Search anime or articles"
+            aria-label="Search anime or news"
           />
           <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-muted transition hover:bg-white/5 hover:text-white" aria-label="Close search">
             <X className="h-5 w-5" />
@@ -90,9 +91,9 @@ export default function SearchOverlay({ open, onClose }) {
 
               {articles.length > 0 && (
                 <>
-                  <p className="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-faint">Articles</p>
+                  <p className="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-faint">News</p>
                   {articles.map((a) => (
-                    <Link key={a.slug} to={`/news/${a.slug}`} onClick={onClose} className="group flex items-center gap-3 rounded-xl p-2 transition hover:bg-panel-2">
+                    <Link key={a.id} to={`/news/${a.id}`} onClick={onClose} className="group flex items-center gap-3 rounded-xl p-2 transition hover:bg-panel-2">
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/15 text-accent-soft"><Newspaper className="h-5 w-5" aria-hidden /></span>
                       <span className="min-w-0 flex-1 truncate text-sm font-medium group-hover:text-accent-soft">{a.title}</span>
                     </Link>

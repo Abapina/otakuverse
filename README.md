@@ -1,8 +1,10 @@
 # OTAKUVERSE
 
-A premium, dark-themed anime news and discovery website: editorial articles, live rankings, what's airing now, what's coming next, and a search-and-filter discovery page.
+A premium, dark-themed anime news and discovery website: today's anime news, live rankings, what's airing now, what's coming next, and a search-and-filter discovery page.
 
-**Stack:** React · JavaScript · Vite · Tailwind CSS · React Router · Lucide icons · Jikan API. There is no backend and no database; everything runs in the browser.
+**Live:** https://otakuverse-eight.vercel.app
+
+**Stack:** React · JavaScript · Vite · Tailwind CSS · React Router · Lucide icons · Jikan API · RSS feeds. There is no database. The only server code is one small Vercel function that reads the news feeds (`api/news.js`).
 
 ## Run it locally
 
@@ -16,15 +18,15 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5182. To make a production build, run `npm run build`; the output goes to `dist/`.
+Then open http://localhost:5182. `npm run dev` also serves `/api/news` locally, so no Vercel account or CLI is needed. To make a production build, run `npm run build`; the output goes to `dist/`.
 
 ## Pages
 
 | Route | What it shows |
 |---|---|
-| `/` | Hero, latest news, trending anime (ranked), currently airing, upcoming |
-| `/news` | Featured article, category filters, search, Load more |
-| `/news/:slug` | Article: headline, cover art, date, category, body, related news |
+| `/` | Hero, today's top story, latest news, trending anime (ranked), currently airing, upcoming |
+| `/news` | Live feed: top story, stories grouped by day, category and source filters, search, Load more, refresh |
+| `/news/:id` | Story: headline, picture, source, time, summary, link to the full article, related news |
 | `/trending` | Top Rated / Most Popular / Top Airing rankings, genre and season filters |
 | `/upcoming` | Announced anime with expected release date or season, genre chips |
 | `/discover` | Search by title, filter by genre, year and type, sort by popularity or score |
@@ -35,6 +37,8 @@ Search is in the navbar: click the icon, or press `/` or `Ctrl+K`.
 ## Project structure
 
 ```
+api/news.js     Vercel function: GET /api/news
+lib/news.js     reads, merges and categorises the RSS feeds
 src/
   components/   reusable UI: Navbar, Footer, SearchOverlay, AnimeCard, RankRow, NewsCard,
                 ArticleCover, FilterSelect, skeletons, error and empty states…
@@ -42,8 +46,8 @@ src/
   pages/        Home, News, Article, Trending, Upcoming, Discover, AnimeDetails, NotFound
   services/     animeService.js (what pages call), jikan.js, anilist.js, normalize.js,
                 newsService.js, format.js
-  data/         news.js (sample articles), filters.js (genres, types, seasons)
-  hooks/        useAsync, usePagedList (Load more), useDebounce, useDocumentTitle
+  data/         filters.js (genres, types, seasons)
+  hooks/        useNews (auto-refresh), useAsync, usePagedList (Load more), useDebounce, useDocumentTitle
   assets/       hero-fallback.svg (original artwork)
   index.css     design tokens: colours, fonts, glow, skeleton shimmer
 ```
@@ -59,11 +63,18 @@ All anime data goes through `src/services/animeService.js`. Pages never call an 
 
 To use Jikan only, remove the AniList branch from each function in `animeService.js`. Pages will then show their error state when Jikan is unreachable.
 
-## News is sample content
+## Daily news from RSS feeds
 
-The articles in `src/data/news.js` are **sample, evergreen editorial pieces** written for this first version: guides, explainers and features. They are not live news, and the dates are placeholders. The site labels them as samples on the news page, on each article and on the home page.
+The news is live. `lib/news.js` reads the public RSS feeds of **Anime News Network, Crunchyroll News, MyAnimeList and Otaku USA**, merges them, removes duplicates, sorts them newest first and keeps the latest 200 stories (about a week).
 
-Article artwork is generated in code (`ArticleCover.jsx`), so no third-party images are used. To connect real news later, replace the functions in `src/services/newsService.js`; the pages won't need to change.
+- **Why a server function?** Browsers aren't allowed to read other sites' feeds directly (CORS), so `api/news.js` fetches them on Vercel. It's free on the Hobby plan.
+- **Few requests.** The function keeps results for 10 minutes and Vercel's CDN caches the response, so the feeds are read at most every few minutes however many people visit.
+- **Auto-refresh.** Open pages fetch new stories every 10 minutes and when you come back to the tab. Stories from the last 6 hours get a "New" badge.
+- **Categories.** Each headline is sorted into Announcements, Industry, Manga, Reviews, Events or News by keywords (`RULES` in `lib/news.js`). Edit the rules to change how stories are sorted.
+- **Rights.** Only headlines, short summaries and feed images are shown, and every story links to the original article. Stories without a picture get generated artwork (`ArticleCover.jsx`).
+- **Old links.** A story's page works while the story is in the feed (about a week). After that the page says so and points to today's news.
+
+To add a source, add its RSS URL to `SOURCES` in `lib/news.js`.
 
 ## Design system
 
@@ -80,4 +91,4 @@ All tokens live in `src/index.css`. Animations are turned off for people who set
 
 ## Deploying
 
-`vercel.json` already sends every route to the app, so links like `/news/...` work when the page is refreshed. On Vercel, import the repo and keep the defaults (Framework: Vite).
+`vercel.json` sends every route except `/api/...` to the app, so links like `/news/...` work when the page is refreshed. On Vercel, import the repo and keep the defaults (Framework: Vite). Vercel picks up `api/news.js` automatically. Every push to `main` deploys again.

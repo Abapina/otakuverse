@@ -43,7 +43,7 @@ export default function Footer() {
         <div>
           <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-faint">About the data</h3>
           <p className="mt-4 text-sm leading-relaxed text-muted">
-            Anime information comes from the Jikan API (unofficial MyAnimeList data), with AniList as a backup. Articles in this version are sample content.
+            Anime information comes from the Jikan API (unofficial MyAnimeList data), with AniList as a backup. News headlines come from the public RSS feeds of Anime News Network, Crunchyroll, MyAnimeList and Otaku USA, and link to the original articles.
           </p>
         </div>
       </div>

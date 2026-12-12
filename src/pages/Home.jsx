@@ -3,19 +3,20 @@ import { ArrowRight, CalendarClock, Compass, Flame, Newspaper, Radio, Sparkles }
 import Container from '../components/Container.jsx';
 import SectionHeader from '../components/SectionHeader.jsx';
 import AnimeGrid from '../components/AnimeGrid.jsx';
-import NewsCard from '../components/NewsCard.jsx';
-import ArticleCover from '../components/ArticleCover.jsx';
+import NewsCard, { FreshDot, NewsCardSkeleton } from '../components/NewsCard.jsx';
+import StoryImage from '../components/StoryImage.jsx';
 import ImageWithFallback from '../components/ImageWithFallback.jsx';
-import { CategoryPill, SampleTag, StatusPill } from '../components/Badges.jsx';
+import { CategoryPill, StatusPill } from '../components/Badges.jsx';
+import { ErrorState } from '../components/States.jsx';
 import { useAsync } from '../hooks/useAsync.js';
+import { useNews } from '../hooks/useNews.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { getAiringNow, getTopAnime, getUpcoming } from '../services/animeService.js';
-import { getArticles, getFeaturedArticle, formatDate } from '../services/newsService.js';
+import { pickFeatured, timeAgo } from '../services/newsService.js';
 import { animePath, expectedRelease } from '../services/format.js';
 import heroFallback from '../assets/hero-fallback.svg';
 
-function Hero({ trending }) {
-  const featured = getFeaturedArticle();
+function Hero({ trending, featured }) {
   const posters = trending?.slice(0, 3) ?? [];
   const backdrop = posters[0]?.banner || posters[0]?.image;
 
@@ -39,7 +40,7 @@ function Hero({ trending }) {
             Every story in anime, <span className="text-gradient">beautifully in one place.</span>
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            Editorial features, live rankings, what&rsquo;s airing this season and what&rsquo;s coming next. Built for fans who want more than a feed.
+            Today&rsquo;s anime news, live rankings, what&rsquo;s airing this season and what&rsquo;s coming next. Built for fans who want more than a feed.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/news" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold shadow-[0_12px_40px_-12px_rgb(147_51_234)] transition hover:bg-primary-bright hover:glow">
@@ -51,12 +52,12 @@ function Hero({ trending }) {
           </div>
 
           {featured && (
-            <Link to={`/news/${featured.slug}`} className="group mt-10 flex max-w-xl items-center gap-4 rounded-2xl border border-white/10 bg-ink/50 p-3 backdrop-blur-md transition hover:border-primary/50 hover:glow">
-              <ArticleCover article={featured} size="sm" className="h-20 w-28 shrink-0 rounded-xl" />
+            <Link to={`/news/${featured.id}`} className="group mt-10 flex max-w-xl items-center gap-4 rounded-2xl border border-white/10 bg-ink/50 p-3 backdrop-blur-md transition hover:border-primary/50 hover:glow">
+              <StoryImage story={featured} size="sm" className="h-20 w-28 shrink-0 rounded-xl" />
               <div className="min-w-0">
                 <div className="mb-1 flex items-center gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary-bright">Featured story</span>
-                  <SampleTag />
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary-bright">Top story</span>
+                  <span className="text-[11px] text-faint">{timeAgo(featured.date)}</span>
                 </div>
                 <p className="line-clamp-2 text-sm font-semibold leading-snug transition group-hover:text-accent-soft">{featured.title}</p>
               </div>
@@ -108,44 +109,54 @@ export default function Home() {
   const trending = useAsync(() => getTopAnime({ mode: 'airing', limit: 12 }), []);
   const airing = useAsync(() => getAiringNow({ limit: 12 }), []);
   const upcoming = useAsync(() => getUpcoming({ limit: 6 }), []);
-  const latest = getArticles().slice(0, 4);
-  const [lead, ...rest] = latest;
+  const news = useNews();
+  const lead = pickFeatured(news.items);
+  const rest = news.items.filter((s) => s.id !== lead?.id).slice(0, 4);
 
   return (
     <>
-      <Hero trending={trending.data?.items} />
+      <Hero trending={trending.data?.items} featured={lead} />
 
-      {/* Latest news */}
+      {/* Today's news */}
       <Container className="mt-16">
-        <SectionHeader eyebrow="Latest" icon={Newspaper} title="Anime News" to="/news" linkLabel="All news" />
-        <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-          {lead && (
-            <Link to={`/news/${lead.slug}`} className="group relative block min-h-[22rem] overflow-hidden rounded-3xl border border-line/70 transition hover:border-primary/50 hover:glow">
-              <ArticleCover article={lead} size="lg" className="absolute inset-0 transition duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-transparent" />
-              <div className="absolute bottom-0 p-6 sm:p-8">
-                <div className="mb-3 flex items-center gap-2">
-                  <CategoryPill>{lead.category}</CategoryPill>
-                  <span className="text-xs text-muted">{formatDate(lead.date)}</span>
-                  <SampleTag />
-                </div>
-                <h3 className="text-2xl font-bold leading-tight sm:text-3xl">{lead.title}</h3>
-                <p className="mt-2 line-clamp-2 max-w-xl text-sm text-muted">{lead.excerpt}</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-bright">
-                  Read more <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden />
-                </span>
-              </div>
-            </Link>
-          )}
-          <div className="flex flex-col gap-2 rounded-3xl border border-line/70 bg-panel/40 p-3">
-            {rest.map((a) => (
-              <NewsCard key={a.slug} article={a} variant="compact" />
-            ))}
-            <Link to="/news" className="mt-auto rounded-2xl px-3 py-3 text-center text-sm font-medium text-muted transition hover:bg-panel hover:text-white">
-              Browse all articles
-            </Link>
+        <SectionHeader eyebrow="Live · updated every 10 minutes" icon={Radio} title="Today’s Anime News" to="/news" linkLabel="All news" />
+        {news.loading && !news.data ? (
+          <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
+            <div className="skeleton min-h-[22rem] rounded-3xl" aria-hidden />
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1"><NewsCardSkeleton /></div>
           </div>
-        </div>
+        ) : news.error && !news.data ? (
+          <ErrorState title="Couldn’t load today’s news" onRetry={news.retry} />
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
+            {lead && (
+              <Link to={`/news/${lead.id}`} className="group relative block min-h-[22rem] overflow-hidden rounded-3xl border border-line/70 transition hover:border-primary/50 hover:glow">
+                <StoryImage story={lead} size="lg" className="absolute inset-0" imgClassName="transition duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-transparent" />
+                <div className="absolute bottom-0 p-6 sm:p-8">
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
+                    <CategoryPill>{lead.category}</CategoryPill>
+                    <FreshDot story={lead} />
+                    <span className="text-xs text-muted">{lead.sourceName} · {timeAgo(lead.date)}</span>
+                  </div>
+                  <h3 className="text-2xl font-bold leading-tight sm:text-3xl">{lead.title}</h3>
+                  {lead.summary && <p className="mt-2 line-clamp-2 max-w-xl text-sm text-zinc-300">{lead.summary}</p>}
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-bright">
+                    Read more <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden />
+                  </span>
+                </div>
+              </Link>
+            )}
+            <div className="flex flex-col gap-2 rounded-3xl border border-line/70 bg-panel/40 p-3">
+              {rest.map((s) => (
+                <NewsCard key={s.id} story={s} variant="compact" />
+              ))}
+              <Link to="/news" className="mt-auto rounded-2xl px-3 py-3 text-center text-sm font-medium text-muted transition hover:bg-panel hover:text-white">
+                See all of today’s news
+              </Link>
+            </div>
+          </div>
+        )}
       </Container>
 
       {/* Trending */}
