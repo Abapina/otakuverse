@@ -1,0 +1,70 @@
+<!doctype html>
+<!--
+  Source of public/og-image.jpg, the link-preview picture (WhatsApp, X, Discord…).
+  To regenerate after editing (PowerShell, from the project folder):
+  & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --virtual-time-budget=4000 --screenshot="$PWD\og-image.png" "$PWD\scripts\og-image.html"
+  Then save og-image.png as a JPEG (keep it under 300 KB for WhatsApp) at public/og-image.jpg.
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Space+Grotesk:wght@600;700&display=block" rel="stylesheet" />
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #09090f; }
+  body {
+    position: relative;
+    font-family: Inter, system-ui, sans-serif;
+    color: #fff;
+    background:
+      radial-gradient(620px 460px at 1010px 120px, rgb(147 51 234 / 0.55), transparent 70%),
+      radial-gradient(520px 420px at 80px 640px, rgb(109 40 217 / 0.45), transparent 70%),
+      linear-gradient(135deg, #0d0d16, #09090f);
+  }
+  .grid {
+    position: absolute; inset: 0; opacity: 0.16;
+    background-image: linear-gradient(rgb(255 255 255 / 0.3) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.3) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 80% at 75% 30%, black, transparent 70%);
+  }
+  .ring { position: absolute; border-radius: 50%; border: 2px solid rgb(196 181 253 / 0.12); }
+  .content { position: absolute; left: 80px; top: 78px; right: 80px; bottom: 70px; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 22px; }
+  .mark {
+    position: relative; width: 84px; height: 84px; border-radius: 24px;
+    border: 2px solid rgb(147 51 234 / 0.55);
+    background: linear-gradient(135deg, rgb(147 51 234 / 0.35), rgb(139 92 246 / 0.1));
+    box-shadow: 0 0 60px -6px rgb(147 51 234 / 0.8);
+    display: grid; place-items: center;
+  }
+  .mark .o { width: 38px; height: 38px; border-radius: 50%; border: 7px solid #a855f7; }
+  .mark .dot { position: absolute; right: 14px; top: 13px; width: 13px; height: 13px; border-radius: 50%; background: #c4b5fd; box-shadow: 0 0 18px 5px rgb(196 181 253 / 0.75); }
+  .word { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 64px; letter-spacing: 0.16em; }
+  .grad { background: linear-gradient(90deg, #c084fc, #8b5cf6); -webkit-background-clip: text; color: transparent; }
+  h1 { margin-top: 64px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 66px; line-height: 1.06; max-width: 860px; }
+  h1 .grad { background: linear-gradient(90deg, #e9d5ff, #a855f7); -webkit-background-clip: text; }
+  .pills { display: flex; gap: 14px; margin-top: auto; }
+  .pill { padding: 12px 24px; border-radius: 999px; font-size: 25px; font-weight: 600; color: #e9d5ff; border: 1.5px solid rgb(168 85 247 / 0.45); background: rgb(147 51 234 / 0.16); }
+  .pill.live { color: #a7f3d0; border-color: rgb(52 211 153 / 0.45); background: rgb(52 211 153 / 0.12); display: flex; align-items: center; gap: 10px; }
+  .pill.live i { width: 11px; height: 11px; border-radius: 50%; background: #34d399; box-shadow: 0 0 12px 3px rgb(52 211 153 / 0.6); }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="ring" style="width:520px;height:520px;right:-160px;bottom:-250px"></div>
+  <div class="ring" style="width:820px;height:820px;right:-310px;bottom:-400px"></div>
+  <div class="content">
+    <div class="brand">
+      <div class="mark"><div class="o"></div><div class="dot"></div></div>
+      <div class="word">OTAKU<span class="grad">VERSE</span></div>
+    </div>
+    <h1>Today’s anime news, <span class="grad">all in one place.</span></h1>
+    <div class="pills">
+      <div class="pill live"><i></i>Live news</div>
+      <div class="pill">Trending</div>
+      <div class="pill">Upcoming</div>
+      <div class="pill">Discover</div>
+    </div>
+  </div>
+</body>
+</html>
