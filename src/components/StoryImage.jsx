@@ -23,7 +23,11 @@ export default function StoryImage({ story, className = '', size = 'md', imgClas
   }
   return (
     <div className={`relative overflow-hidden bg-panel ${className}`}>
-      {state !== 'loaded' && <ArticleCover category={story.category} label={story.sourceName} size={size} className="absolute inset-0" />}
+      {state !== 'loaded' && (
+        <div className="absolute inset-0">
+          <ArticleCover category={story.category} label={story.sourceName} size={size} className="h-full w-full" />
+        </div>
+      )}
       <img
         key={src}
         src={src}
