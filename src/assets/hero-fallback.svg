@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="a" cx="72%" cy="38%" r="60%"><stop offset="0" stop-color="#9333EA" stop-opacity=".55"/><stop offset="1" stop-color="#09090F" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b" cx="20%" cy="80%" r="50%"><stop offset="0" stop-color="#6D28D9" stop-opacity=".35"/><stop offset="1" stop-color="#09090F" stop-opacity="0"/></radialGradient>
+    <linearGradient id="l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C4B5FD" stop-opacity="0"/><stop offset=".5" stop-color="#C4B5FD" stop-opacity=".5"/><stop offset="1" stop-color="#C4B5FD" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="#09090F"/>
+  <rect width="1600" height="900" fill="url(#a)"/>
+  <rect width="1600" height="900" fill="url(#b)"/>
+  <g fill="none" stroke="#A78BFA" stroke-opacity=".18">
+    <circle cx="1150" cy="340" r="180"/><circle cx="1150" cy="340" r="260"/><circle cx="1150" cy="340" r="350"/>
+  </g>
+  <g stroke="url(#l)" stroke-width="1.5">
+    <line x1="700" y1="120" x2="1500" y2="60"/><line x1="640" y1="620" x2="1560" y2="520"/><line x1="820" y1="760" x2="1600" y2="700"/>
+  </g>
+  <g fill="#E9D5FF"><circle cx="1290" cy="170" r="2"/><circle cx="980" cy="520" r="1.6"/><circle cx="1420" cy="430" r="1.4"/><circle cx="860" cy="260" r="1.2"/><circle cx="1210" cy="640" r="1.8"/></g>
+</svg>

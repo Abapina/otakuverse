@@ -1,0 +1,211 @@
+// SAMPLE editorial content for the first version of OTAKUVERSE.
+// These are evergreen explainers and features written for demonstration. They are not
+// live news, and the dates are placeholders. Replace this file (or newsService.js)
+// with a real source later, such as RSS feeds or a CMS.
+//
+// cover: generated artwork (see components/ArticleCover.jsx): icon + hue, no copyrighted images.
+
+export const CATEGORIES = ['Industry', 'Guides', 'Features', 'Culture', 'Events'];
+
+export const ARTICLES = [
+  {
+    slug: 'how-an-anime-season-comes-together',
+    title: 'How an Anime Season Comes Together, From First Announcement to Simulcast',
+    excerpt:
+      'Months before an episode reaches your screen, a series moves through announcements, key visuals, trailers and licensing deals. Here is the journey, step by step.',
+    category: 'Industry',
+    date: '2026-12-08',
+    readTime: 7,
+    author: 'OTAKUVERSE Editorial',
+    featured: true,
+    cover: { icon: 'Clapperboard', hue: 275 },
+    content: [
+      { type: 'p', text: 'Every three months the anime calendar turns over. To viewers it can feel sudden, with dozens of new shows appearing at once, but each of them has usually been in motion for a year or more. Understanding that pipeline makes the seasonal cycle far less mysterious.' },
+      { type: 'h2', text: 'The announcement' },
+      { type: 'p', text: 'Most adaptations start with a short teaser: a single key visual, a logo and a vague "anime in production" line. Studios and staff are often revealed later, which is why early announcements can feel thin. The goal is simply to put the project on fans’ radar.' },
+      { type: 'h2', text: 'Trailers, cast and a season slot' },
+      { type: 'p', text: 'As production advances, a fuller trailer arrives alongside the main voice cast and theme song artists. The most important detail for viewers is the broadcast window, usually announced as a season such as "Spring" or "Fall", with an exact premiere date following closer to launch.' },
+      { type: 'quote', text: 'A season slot is a promise; an exact date is a commitment. Fans learn to read the difference.' },
+      { type: 'h2', text: 'Licensing and simulcasts' },
+      { type: 'p', text: 'International streaming rights are negotiated in parallel. When a platform secures a title as a simulcast, episodes become available abroad shortly after the Japanese broadcast, often within hours. That is why international fans can discuss the same episode on the same day as viewers in Japan.' },
+      { type: 'p', text: 'The next time a season chart lands, look at how much information each entry has. The sparse ones are usually still early in this journey, and the detailed ones are nearly ready for air.' },
+    ],
+  },
+  {
+    slug: 'production-committees-explained',
+    title: 'Production Committees, Explained Without the Jargon',
+    excerpt:
+      'Most TV anime is funded by a group of companies rather than a single studio. Here is who sits on a committee and why it matters for the shows you watch.',
+    category: 'Industry',
+    date: '2026-12-02',
+    readTime: 6,
+    author: 'OTAKUVERSE Editorial',
+    cover: { icon: 'Building2', hue: 255 },
+    content: [
+      { type: 'p', text: 'When an anime’s ending credits list a long line of company names under one banner, you are looking at a production committee. It is the most common way TV anime gets financed.' },
+      { type: 'h2', text: 'Who is involved' },
+      { type: 'p', text: 'A typical committee might include the publisher of the original manga or novel, a music label, a video distributor, a merchandise company and sometimes a broadcaster or streaming partner. Each invests money and, in return, shares in the rights and revenue.' },
+      { type: 'h2', text: 'Why it works' },
+      { type: 'p', text: 'Spreading the cost spreads the risk. A single series is expensive, and no single company has to carry the whole bet. Each member also benefits in its own way: the publisher sells more books, the label promotes its artists, and the merchandise partner gets new products.' },
+      { type: 'h2', text: 'Where the studio fits' },
+      { type: 'p', text: 'The animation studio is often hired to make the show rather than owning it outright. That is one reason studios themselves do not always profit from a hit as much as fans might expect, and why some studios now try to join committees or fund original projects.' },
+    ],
+  },
+  {
+    slug: 'reading-the-seasonal-chart',
+    title: 'A Beginner’s Guide to Reading the Seasonal Anime Chart',
+    excerpt:
+      'Sequels, adaptations, originals and shorts: how to scan a season chart in five minutes and build a watchlist you will actually finish.',
+    category: 'Guides',
+    date: '2026-11-27',
+    readTime: 5,
+    author: 'OTAKUVERSE Editorial',
+    cover: { icon: 'CalendarClock', hue: 290 },
+    content: [
+      { type: 'p', text: 'Seasonal charts can list sixty or more shows. Without a method, it is easy to start ten series and finish none. A little structure goes a long way.' },
+      { type: 'h2', text: 'Sort by what you already love' },
+      { type: 'p', text: 'Start with sequels to shows you enjoyed. They are the safest picks, and you already know the characters. Next, scan for adaptations of manga or novels you have read or heard good things about.' },
+      { type: 'h2', text: 'Give originals a fair chance' },
+      { type: 'p', text: 'Anime-original series have no source material to compare against, so nobody knows the ending. They are often where the most surprising stories appear, so pick at least one each season.' },
+      { type: 'h2', text: 'The three-episode rule' },
+      { type: 'p', text: 'Many fans give a new show three episodes before deciding. The first episode sets the hook, the second shows the routine, and the third usually reveals the real direction. It is a good balance between patience and time.' },
+      { type: 'p', text: 'Use OTAKUVERSE’s Upcoming page to see what is on the way, and Discover to filter by genre when you want something specific.' },
+    ],
+  },
+  {
+    slug: 'score-vs-popularity',
+    title: 'Score vs. Popularity: What Anime Rankings Actually Measure',
+    excerpt:
+      'A top-rated show and a most-popular show are not the same thing. Learn how community scores and member counts work, and how to read both.',
+    category: 'Guides',
+    date: '2026-11-20',
+    readTime: 5,
+    author: 'OTAKUVERSE Editorial',
+    cover: { icon: 'Trophy', hue: 265 },
+    content: [
+      { type: 'p', text: 'Ranking pages usually offer two lenses: score and popularity. They answer different questions, and knowing which is which helps you pick better.' },
+      { type: 'h2', text: 'Score is about satisfaction' },
+      { type: 'p', text: 'A community score is an average of user ratings, usually weighted so that titles with very few votes cannot jump to the top. It reflects how much the people who watched a show liked it.' },
+      { type: 'h2', text: 'Popularity is about reach' },
+      { type: 'p', text: 'Popularity counts how many users have added a title to their lists. Long-running hits and gateway series dominate here because almost everyone has seen them, regardless of rating.' },
+      { type: 'quote', text: 'High score with low popularity is often where hidden gems live.' },
+      { type: 'p', text: 'On the Trending page you can switch between Top Rated, Most Popular and Top Airing to see how the order changes.' },
+    ],
+  },
+  {
+    slug: 'why-opening-themes-stick',
+    title: 'Why Anime Opening Themes Stick With Us for Years',
+    excerpt:
+      'Ninety seconds, a few hundred frames and a song you will hum for a decade. A look at what makes an opening sequence unforgettable.',
+    category: 'Culture',
+    date: '2026-11-14',
+    readTime: 4,
+    author: 'OTAKUVERSE Editorial',
+    cover: { icon: 'Music', hue: 300 },
+    content: [
+      { type: 'p', text: 'Few things are as instantly nostalgic as an anime opening. Fans skip ads but not openings, and many build playlists of them. Why do they work so well?' },
+      { type: 'h2', text: 'Repetition with purpose' },
+      { type: 'p', text: 'You see the opening every episode, often for months. That repetition builds a strong association between the song and the story, so hearing it later brings the whole series back.' },
+      { type: 'h2', text: 'A trailer in miniature' },
+      { type: 'p', text: 'Good openings tease characters, conflicts and themes without spoiling them. Many viewers rewatch openings after finishing a series and notice clues they missed the first time.' },
+      { type: 'h2', text: 'Animation that shows off' },
+      { type: 'p', text: 'Openings often get some of a production’s most polished animation, synchronised tightly to the music. That care is visible, and it sets the tone for everything that follows.' },
+    ],
+  },
+  {
+    slug: 'sakuga-spotting-animation-highlights',
+    title: 'Sakuga 101: How to Spot an Animation Highlight',
+    excerpt:
+      'Fans use "sakuga" for standout animation moments. Learn what to look for in movement, timing and effects, and you will never watch a fight scene the same way.',
+    category: 'Features',
+    date: '2026-11-06',
+    readTime: 6,
+    author: 'OTAKUVERSE Editorial',
+    cover: { icon: 'PenTool', hue: 280 },
+    content: [
+      { type: 'p', text: 'In fan circles, "sakuga" has come to mean a moment where the animation itself becomes the star, where movement is so fluid, expressive or inventive that you want to rewind.' },
+      { type: 'h2', text: 'Watch the timing, not just the frames' },
+      { type: 'p', text: 'Great animation is not only about drawing more frames. It is about where motion speeds up, holds and snaps. A pause before a strike can hit harder than constant movement.' },
+      { type: 'h2', text: 'Effects and weight' },
+      { type: 'p', text: 'Smoke, debris, fabric and hair reveal skill. When they react convincingly, characters feel like they have real weight and force.' },
+      { type: 'h2', text: 'It is not only action' },
+      { type: 'p', text: 'Some of the finest animation is quiet: a character fidgeting, cooking or crying. Everyday acting is hard to animate well, and spotting it is one of the joys of paying attention.' },
+    ],
+  },
+  {
+    slug: 'from-manga-panel-to-screen',
+    title: 'From Manga Panel to Screen: How Adaptations Choose Their Pace',
+    excerpt:
+      'Why do some adaptations cover three volumes in a season while others take their time? A look at pacing, filler and the source-material balancing act.',
+    category: 'Features',
+    date: '2026-10-29',
+    readTime: 6,
+    author: 'OTAKUVERSE Editorial',
+    cover: { icon: 'BookOpen', hue: 260 },
+    content: [
+      { type: 'p', text: 'Adapting a manga is a puzzle: a fixed number of episodes, a story that may still be running, and readers who know exactly what should happen next.' },
+      { type: 'h2', text: 'Chapters per episode' },
+      { type: 'p', text: 'Adaptations often average a few chapters per episode, but dialogue-heavy or action-heavy chapters can stretch or shrink dramatically on screen. Pacing choices shape how the story feels.' },
+      { type: 'h2', text: 'When the anime catches up' },
+      { type: 'p', text: 'Long-running TV series sometimes approach the latest manga chapter. Productions may then add original episodes, slow the pacing, or pause until more source material exists.' },
+      { type: 'p', text: 'Neither approach is automatically better. A brisk adaptation can be thrilling; a patient one can let emotional moments land. The best adaptations know which scenes deserve the room.' },
+    ],
+  },
+  {
+    slug: 'light-novels-101',
+    title: 'Light Novels 101: The Source Behind Many Hit Series',
+    excerpt:
+      'Short, illustrated and fast to publish, light novels feed a huge share of anime adaptations. Here is what they are and where to begin.',
+    category: 'Guides',
+    date: '2026-10-21',
+    readTime: 4,
+    author: 'OTAKUVERSE Editorial',
+    cover: { icon: 'Layers', hue: 245 },
+    content: [
+      { type: 'p', text: 'Light novels are prose novels aimed mainly at young adult readers, typically with illustrations at the start of the book and scattered throughout. Many popular fantasy and isekai series began this way.' },
+      { type: 'h2', text: 'Why they get adapted' },
+      { type: 'p', text: 'They are released steadily, build dedicated audiences, and already have character designs from their illustrations, all of which make them attractive to producers.' },
+      { type: 'h2', text: 'How to start' },
+      { type: 'p', text: 'If you enjoyed an anime based on a light novel, the books often go deeper into characters’ thoughts and world-building. Starting from volume one is usually best, since adaptations frequently trim details.' },
+    ],
+  },
+  {
+    slug: 'first-anime-convention-guide',
+    title: 'Surviving Your First Anime Convention: A Practical Checklist',
+    excerpt:
+      'Badges, panels, artist alley and very long lines. A friendly checklist for making your first convention fun rather than exhausting.',
+    category: 'Events',
+    date: '2026-10-12',
+    readTime: 5,
+    author: 'OTAKUVERSE Editorial',
+    cover: { icon: 'Ticket', hue: 310 },
+    content: [
+      { type: 'p', text: 'Conventions are a celebration of fandom, but they can be overwhelming the first time. A little planning makes a big difference.' },
+      { type: 'h2', text: 'Before you go' },
+      { type: 'p', text: 'Check the schedule and mark two or three panels you really want to see. Everything else is a bonus. Set a budget for the dealers’ hall and artist alley before you arrive.' },
+      { type: 'h2', text: 'On the day' },
+      { type: 'p', text: 'Bring water, snacks, a phone charger and comfortable shoes. If you are cosplaying, pack a small repair kit. Always ask before taking someone’s photo.' },
+      { type: 'h2', text: 'Pace yourself' },
+      { type: 'p', text: 'Take breaks away from the crowds. Conventions are marathons, not sprints, and the best memories often come from conversations with other fans while you rest.' },
+    ],
+  },
+  {
+    slug: 'quiet-power-of-slice-of-life',
+    title: 'The Quiet Power of Slice-of-Life Anime',
+    excerpt:
+      'No world-ending stakes, just people living. Why slow, gentle stories have become some of the most comforting shows in the medium.',
+    category: 'Culture',
+    date: '2026-10-03',
+    readTime: 4,
+    author: 'OTAKUVERSE Editorial',
+    cover: { icon: 'Leaf', hue: 285 },
+    content: [
+      { type: 'p', text: 'Slice-of-life series focus on everyday moments: school clubs, part-time jobs, cooking, camping, friendship. Nothing explodes, and that is the point.' },
+      { type: 'h2', text: 'Comfort as a genre' },
+      { type: 'p', text: 'These shows offer a low-stress space to relax. Many viewers keep one on rotation as a palate cleanser between intense series.' },
+      { type: 'h2', text: 'Small details, big feelings' },
+      { type: 'p', text: 'Because the stakes are personal, small details matter: a shared meal, a finished project, a goodbye at a train station. When these moments land, they can be just as moving as any battle.' },
+      { type: 'p', text: 'Try filtering Discover by "Slice of Life" to find your next comfort watch.' },
+    ],
+  },
+];

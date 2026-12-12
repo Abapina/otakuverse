@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "otakuverse-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "--port", "5182", "--strictPort"], "port": 5182 }
+  ]
+}
