@@ -1,29 +1,36 @@
 import { useState } from 'react';
 import ArticleCover from './ArticleCover.jsx';
 
-// Sources whose feeds have no pictures: the server looks up the article's share picture.
+// Sources whose feeds often have no pictures: the server looks up the article's share picture.
 const LOOKUP_SOURCES = new Set(['ann', 'mal']);
 
-function imageUrl(story) {
-  if (story.image) return story.image;
-  if (LOOKUP_SOURCES.has(story.source) && story.link) return `/api/story-image?url=${encodeURIComponent(story.link)}`;
-  return null;
+/** Picture addresses to try in order: the story's own picture, then a lookup, then the lookup once more. */
+function candidates(story) {
+  const list = [];
+  if (story.image) list.push(story.image);
+  if (LOOKUP_SOURCES.has(story.source) && story.link) {
+    const lookup = `/api/story-image?url=${encodeURIComponent(story.link)}`;
+    list.push(lookup, `${lookup}&retry=1`);
+  }
+  return list;
 }
 
 /**
  * A story's picture. Generated category artwork shows underneath while it loads,
- * and stays if the story has no picture or it fails to load.
+ * and stays only if every attempt fails or the story has no picture at all.
  */
 export default function StoryImage({ story, className = '', size = 'md', imgClassName = '' }) {
-  const src = imageUrl(story);
-  const [state, setState] = useState('loading'); // loading | loaded | failed
+  const sources = candidates(story);
+  const [attempt, setAttempt] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+  const src = sources[attempt];
 
-  if (!src || state === 'failed') {
+  if (!src) {
     return <ArticleCover category={story.category} label={story.sourceName} size={size} className={className} />;
   }
   return (
     <div className={`relative overflow-hidden bg-panel ${className}`}>
-      {state !== 'loaded' && (
+      {!loaded && (
         <div className="absolute inset-0">
           <ArticleCover category={story.category} label={story.sourceName} size={size} className="h-full w-full" />
         </div>
@@ -35,9 +42,9 @@ export default function StoryImage({ story, className = '', size = 'md', imgClas
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
-        onLoad={() => setState('loaded')}
-        onError={() => setState('failed')}
-        className={`relative h-full w-full object-cover transition-opacity duration-500 ${state === 'loaded' ? 'opacity-100' : 'opacity-0'} ${imgClassName}`}
+        onLoad={() => setLoaded(true)}
+        onError={() => setTimeout(() => setAttempt((a) => a + 1), src.includes('retry=1') ? 0 : 1500)}
+        className={`relative h-full w-full object-cover transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'} ${imgClassName}`}
       />
     </div>
   );

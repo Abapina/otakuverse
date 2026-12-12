@@ -23,7 +23,7 @@ export default async function handler(req, res) {
     res.setHeader('Location', image);
     res.end();
   } catch {
-    res.setHeader('Cache-Control', 's-maxage=600');
+    res.setHeader('Cache-Control', 'no-store'); // don't remember a temporary failure
     res.status(502).json({ error: 'Could not read the article' });
   }
 }
