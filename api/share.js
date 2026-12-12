@@ -3,7 +3,6 @@
 // serves the normal app page with the story's headline, summary and picture in its
 // preview tags. People get the usual app; if anything fails, the plain page is served.
 import { getNews } from '../lib/news.js';
-import { isAllowedArticle, storyImage } from '../lib/storyImage.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -11,11 +10,6 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 function setMeta(html, key, value) {
   const re = new RegExp(`<meta (property|name)="${key.replace(/[.:]/g, '\\$&')}" content="[^"]*"\\s*/?>\\s*`, 'g');
   return html.replace(re, (m, kind) => (value == null ? '' : `<meta ${kind}="${key}" content="${esc(value)}" />\n    `));
-}
-
-// Crunchyroll's pictures are large; ask its image service for a share-sized copy.
-function shareSized(url) {
-  return /^https:\/\/a\.storyblok\.com\/f\/[^?]+\.(jpe?g|png|webp)$/i.test(url) ? `${url}/m/1200x630` : url;
 }
 
 let shell = { at: 0, html: '' };
@@ -32,12 +26,6 @@ async function withStoryPreview(html, id, origin) {
   const story = news.items.find((s) => s.id === id);
   if (!story) return html;
 
-  let image = story.image;
-  if (!image && isAllowedArticle(story.link)) {
-    image = await Promise.race([storyImage(story.link).catch(() => null), new Promise((r) => setTimeout(() => r(null), 4000))]);
-  }
-  image = image && /^https:\/\//.test(image) ? shareSized(image) : null;
-
   const title = `${story.title} · OTAKUVERSE`;
   let description = story.summary || `Anime news from ${story.sourceName}, on OTAKUVERSE.`;
   if (description.length > 200) description = description.slice(0, 199).replace(/\s+\S*$/, '') + '…'; // previews show about two lines
@@ -51,16 +39,13 @@ async function withStoryPreview(html, id, origin) {
   html = setMeta(html, 'og:url', url);
   html = setMeta(html, 'twitter:title', story.title);
   html = setMeta(html, 'twitter:description', description);
-  if (image) {
-    html = setMeta(html, 'og:image', image);
-    html = setMeta(html, 'og:image:secure_url', image);
-    html = setMeta(html, 'twitter:image', image);
-    // the story picture's size and type aren't known, so leave those tags out
-    html = setMeta(html, 'og:image:type', null);
-    html = setMeta(html, 'og:image:width', null);
-    html = setMeta(html, 'og:image:height', null);
-    html = setMeta(html, 'og:image:alt', story.title);
-  }
+  // OTAKUVERSE's own card (api/card.js): sharp, and shows the headline even when the
+  // publisher's picture is small or missing.
+  const image = `${origin}/api/card?id=${id}`;
+  html = setMeta(html, 'og:image', image);
+  html = setMeta(html, 'og:image:secure_url', image);
+  html = setMeta(html, 'twitter:image', image);
+  html = setMeta(html, 'og:image:alt', story.title);
   return html;
 }
 

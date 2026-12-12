@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // In local dev, run the same handlers Vercel runs from api/*.js,
 // so `npm run dev` is all you need (no Vercel CLI or login).
-const API_ROUTES = ['news', 'story-image', 'push-key', 'push-subscribe', 'push-check', 'article'];
+const API_ROUTES = ['news', 'story-image', 'push-key', 'push-subscribe', 'push-check', 'article', 'card'];
 
 function vercelShim(req, res) {
   req.query = Object.fromEntries(new URL(req.originalUrl || req.url, 'http://localhost').searchParams);
