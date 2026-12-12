@@ -192,6 +192,19 @@ export async function updatePushCategories(categories) {
   if (sub) await sendSubscription(sub, categories);
 }
 
+/**
+ * On each visit, re-saves this browser's push subscription if alerts are on, so a subscription
+ * the server lost (or one the browser renewed) is repaired without the visitor doing anything.
+ */
+export async function resyncPush() {
+  if (!settings.enabled || settings.mode !== 'push' || permission !== 'granted') return;
+  try {
+    await subscribePush(settings.categories);
+  } catch {
+    /* offline or not set up: try again next visit */
+  }
+}
+
 export async function unsubscribePush() {
   const reg = await getRegistration();
   const sub = await reg?.pushManager?.getSubscription();

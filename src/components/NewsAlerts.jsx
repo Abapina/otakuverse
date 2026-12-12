@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useNews } from '../hooks/useNews.js';
-import { showNotification, takeNewStories, useAlertSettings } from '../services/notifications.js';
+import { resyncPush, showNotification, takeNewStories, useAlertSettings } from '../services/notifications.js';
 
 const MAX_SINGLE = 3; // more new stories than this at once become one summary alert
 
@@ -45,6 +45,9 @@ function Watcher({ categories }) {
 /** In-tab alerts, for browsers without push. Runs only when they're on, so nothing is fetched otherwise. */
 export default function NewsAlerts() {
   const { enabled, permission, categories, mode } = useAlertSettings();
+  useEffect(() => {
+    resyncPush(); // once per visit: keep this browser's push subscription saved on the server
+  }, []);
   if (!enabled || permission !== 'granted' || mode === 'push') return null;
   return <Watcher categories={categories} />;
 }
