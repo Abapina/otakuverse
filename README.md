@@ -39,6 +39,7 @@ Search is in the navbar: click the icon, or press `/` or `Ctrl+K`.
 ```
 api/news.js     Vercel function: GET /api/news
 api/story-image.js  share picture for stories whose feed has none
+api/push-*.js   push alerts: public key, subscribe/unsubscribe, scheduled check
 lib/news.js     reads, merges and categorises the RSS feeds
 lib/storyImage.js  finds an article's og:image
 src/
@@ -80,15 +81,26 @@ To add a source, add its RSS URL to `SOURCES` in `lib/news.js`.
 
 ## News alerts (browser notifications)
 
-The bell in the navbar turns on notifications for new stories. Visitors can limit them to some categories and send themselves a test alert.
+The bell in the navbar turns on notifications for new stories. Visitors can limit them to some categories and send themselves a test alert. Clicking an alert opens the story; more than 3 new stories at once become one summary alert.
 
-- **How it works.** While alerts are on, the site checks `/api/news` every 10 minutes (the same rhythm the feeds update on). Stories it hasn't seen before become notifications; more than 3 at once become one summary. Seen story ids are kept in localStorage, so turning alerts on doesn't flood you with old news.
-- **Clicking an alert** opens that story (or the News page for a summary).
-- **Service worker.** `public/sw.js` only shows notifications and handles clicks (Android Chrome requires this). It caches nothing. Where a browser won't run it, desktop-style notifications are used instead.
-- **Limit.** Alerts arrive while OTAKUVERSE is open in a tab (the tab can be in the background). Alerts with the site closed would need Web Push: a push service plus a database of subscribers, which this free, database-free version leaves out.
-- **iPhone.** Safari only allows notifications for sites added to the Home Screen.
+### Push alerts: they arrive even when the site is closed
 
-Code: `src/services/notifications.js` (settings, permission, seen stories), `src/components/NewsAlerts.jsx` (watcher), `src/components/AlertsButton.jsx` (bell and panel).
+- **Subscribing.** Turning on the bell asks the browser for a push subscription and saves it with `POST /api/push-subscribe` (with the chosen categories). Turning it off deletes it.
+- **Storage.** Subscriptions and the list of already-sent stories are kept in **Upstash Redis** (free plan), added to the Vercel project from **Storage → Create Database → Upstash for Redis**. That sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+- **Sending.** `.github/workflows/news-alerts.yml` calls `GET /api/push-check` every 15 minutes. It reads the feeds, finds stories it hasn't sent before and pushes them to every matching subscriber. Expired subscriptions are removed automatically. The first check only records what's already there.
+- **Keys and secrets** (Vercel → Project → Settings → Environment Variables):
+  - `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`: create them once with `npx web-push generate-vapid-keys`. Never commit the private key.
+  - `CRON_SECRET`: any long random string. Add the same value as a GitHub repository secret named `CRON_SECRET`, so only the workflow can trigger sends.
+- **Local dev.** Put the same variables in `.env.local` (git ignores it). Without Redis variables, the dev server keeps subscriptions in memory.
+
+### In-tab alerts (fallback)
+
+Where push isn't available (browser without push, or the server not set up), alerts still arrive while OTAKUVERSE is open in a tab: the site checks the feed every 10 minutes and remembers seen stories in localStorage.
+
+- **Service worker.** `public/sw.js` shows push messages and in-tab alerts and handles clicks. It caches nothing.
+- **iPhone.** Safari only allows notifications for sites added to the Home Screen (Share → Add to Home Screen). `public/manifest.webmanifest` makes OTAKUVERSE install as an app.
+
+Code: `lib/push.js`, `api/push-*.js`, `src/services/notifications.js`, `src/components/AlertsButton.jsx` (bell and panel), `src/components/NewsAlerts.jsx` (in-tab watcher).
 
 ## Design system
 

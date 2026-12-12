@@ -6,7 +6,10 @@ import {
   requestPermission,
   resetSeen,
   showNotification,
+  subscribePush,
+  unsubscribePush,
   updateAlerts,
+  updatePushCategories,
   useAlertSettings,
 } from '../services/notifications.js';
 
@@ -26,9 +29,10 @@ function Switch({ on, onClick, label }) {
 
 /** Navbar bell: turn on alerts for new news, pick categories, send a test. */
 export default function AlertsButton() {
-  const { enabled, categories, permission } = useAlertSettings();
+  const { enabled, categories, permission, mode } = useAlertSettings();
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
   const box = useRef(null);
   const active = enabled && permission === 'granted';
 
@@ -45,22 +49,44 @@ export default function AlertsButton() {
   }, [open]);
 
   const toggle = async () => {
+    if (busy) return;
     setNote('');
-    if (active) {
-      updateAlerts({ enabled: false });
-      return;
-    }
-    const result = permission === 'granted' ? 'granted' : await requestPermission();
-    if (result === 'granted') {
-      resetSeen(); // start from what's in the feed now
-      updateAlerts({ enabled: true });
-      showNotification('News alerts are on', { body: 'We’ll tell you when new anime news drops.', tag: 'welcome' });
-    } else if (result === 'denied') {
-      setNote('Notifications are blocked for this site. Allow them in your browser’s site settings (the icon left of the address), then try again.');
+    setBusy(true);
+    try {
+      if (active) {
+        if (mode === 'push') await unsubscribePush();
+        updateAlerts({ enabled: false });
+        return;
+      }
+      const result = permission === 'granted' ? 'granted' : await requestPermission();
+      if (result === 'denied') {
+        setNote('Notifications are blocked for this site. Allow them in your browser’s site settings (the icon left of the address), then try again.');
+        return;
+      }
+      if (result !== 'granted') return;
+      // Best: push alerts, which arrive even when the site is closed. Otherwise alerts while a tab is open.
+      let nextMode = 'push';
+      try {
+        await subscribePush(categories);
+      } catch {
+        nextMode = 'tab';
+        resetSeen(); // the in-tab watcher starts from what's in the feed now
+      }
+      updateAlerts({ enabled: true, mode: nextMode });
+      showNotification('News alerts are on', {
+        body: nextMode === 'push' ? 'You’ll get new anime news even when OTAKUVERSE is closed.' : 'You’ll get new anime news while OTAKUVERSE is open in a tab.',
+        tag: 'welcome',
+      });
+    } finally {
+      setBusy(false);
     }
   };
 
-  const toggleCategory = (c) => updateAlerts({ categories: categories.includes(c) ? categories.filter((x) => x !== c) : [...categories, c] });
+  const toggleCategory = (c) => {
+    const next = categories.includes(c) ? categories.filter((x) => x !== c) : [...categories, c];
+    updateAlerts({ categories: next });
+    if (mode === 'push') updatePushCategories(next).catch(() => setNote('Couldn’t save your categories. Check your connection and try again.'));
+  };
 
   const Icon = active ? BellRing : permission === 'denied' ? BellOff : Bell;
 
@@ -129,7 +155,11 @@ export default function AlertsButton() {
               )}
 
               <p className="mt-4 border-t border-line/70 pt-3 text-xs leading-relaxed text-faint">
-                New stories are checked every 10 minutes while OTAKUVERSE is open in a tab. The tab can be in the background.
+                {active && mode === 'push'
+                  ? 'Alerts arrive even when OTAKUVERSE is closed. New stories are checked about every 15 minutes.'
+                  : active
+                    ? 'This browser can only alert you while OTAKUVERSE is open in a tab (it can be in the background). New stories are checked every 10 minutes.'
+                    : 'Alerts arrive even when OTAKUVERSE is closed, in browsers that support it.'}
               </p>
             </>
           )}

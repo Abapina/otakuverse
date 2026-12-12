@@ -1,10 +1,10 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 // In local dev, run the same handlers Vercel runs from api/*.js,
 // so `npm run dev` is all you need (no Vercel CLI or login).
-const API_ROUTES = ['news', 'story-image'];
+const API_ROUTES = ['news', 'story-image', 'push-key', 'push-subscribe', 'push-check'];
 
 function vercelShim(req, res) {
   req.query = Object.fromEntries(new URL(req.originalUrl || req.url, 'http://localhost').searchParams);
@@ -30,7 +30,11 @@ const localApi = {
   },
 };
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), localApi],
-  server: { port: 5182 },
+export default defineConfig(({ mode }) => {
+  // Give the local API handlers the keys in .env.local (VAPID_*, CRON_SECRET, KV_*).
+  Object.assign(process.env, loadEnv(mode, process.cwd(), ''));
+  return {
+    plugins: [react(), tailwindcss(), localApi],
+    server: { port: 5182 },
+  };
 });

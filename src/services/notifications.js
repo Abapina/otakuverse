@@ -12,7 +12,8 @@ export const notificationsSupported = () => typeof window !== 'undefined' && 'No
 
 // ---- settings store ------------------------------------------------------------
 
-const DEFAULTS = { enabled: false, categories: [] }; // categories: [] means every category
+// categories: [] means every category. mode: 'push' (works with the site closed) or 'tab' (while open).
+const DEFAULTS = { enabled: false, categories: [], mode: 'tab' };
 const listeners = new Set();
 
 function readSettings() {
@@ -143,4 +144,62 @@ export function takeNewStories(items) {
 /** Forget what was seen, so the next check starts a fresh baseline (used when alerts are switched on). */
 export function resetSeen() {
   localStorage.removeItem(SEEN_KEY);
+}
+
+// ---- Web Push: alerts that arrive while the site is closed ------------------------------
+
+function keyBytes(base64url) {
+  const padded = (base64url + '='.repeat((4 - (base64url.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/');
+  return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+}
+
+async function sendSubscription(subscription, categories) {
+  const res = await fetch('/api/push-subscribe', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ subscription: subscription.toJSON(), categories }),
+  });
+  if (!res.ok) throw new Error('server');
+}
+
+/**
+ * Subscribes this browser to push alerts. Throws 'no-push' when the browser can't do push
+ * and 'server' when the site isn't set up for it; the caller then falls back to in-tab alerts.
+ */
+export async function subscribePush(categories) {
+  const reg = await getRegistration();
+  if (!reg?.pushManager) throw new Error('no-push');
+  const keyRes = await fetch('/api/push-key');
+  if (!keyRes.ok) throw new Error('server');
+  const { publicKey } = await keyRes.json();
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && sub.options?.applicationServerKey) {
+    const current = new Uint8Array(sub.options.applicationServerKey);
+    const wanted = keyBytes(publicKey);
+    if (current.length !== wanted.length || current.some((b, i) => b !== wanted[i])) {
+      await sub.unsubscribe(); // made with an older key
+      sub = null;
+    }
+  }
+  sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) });
+  await sendSubscription(sub, categories);
+}
+
+/** Saves new category choices for this browser's push subscription. */
+export async function updatePushCategories(categories) {
+  const reg = await getRegistration();
+  const sub = await reg?.pushManager?.getSubscription();
+  if (sub) await sendSubscription(sub, categories);
+}
+
+export async function unsubscribePush() {
+  const reg = await getRegistration();
+  const sub = await reg?.pushManager?.getSubscription();
+  if (!sub) return;
+  await fetch('/api/push-subscribe', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ endpoint: sub.endpoint }),
+  }).catch(() => {});
+  await sub.unsubscribe().catch(() => {});
 }

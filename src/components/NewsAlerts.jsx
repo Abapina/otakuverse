@@ -42,9 +42,9 @@ function Watcher({ categories }) {
   return null;
 }
 
-/** Runs the watcher only when alerts are on and allowed, so nothing is fetched otherwise. */
+/** In-tab alerts, for browsers without push. Runs only when they're on, so nothing is fetched otherwise. */
 export default function NewsAlerts() {
-  const { enabled, permission, categories } = useAlertSettings();
-  if (!enabled || permission !== 'granted') return null;
+  const { enabled, permission, categories, mode } = useAlertSettings();
+  if (!enabled || permission !== 'granted' || mode === 'push') return null;
   return <Watcher categories={categories} />;
 }
