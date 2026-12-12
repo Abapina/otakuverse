@@ -1,6 +1,7 @@
 // GET /api/push-check: finds new stories and sends them to subscribers as push alerts.
 // Called every few minutes by the GitHub Actions schedule in .github/workflows/news-alerts.yml.
 // Needs "Authorization: Bearer <CRON_SECRET>", so nobody else can trigger sends.
+// Add ?test=1 to send the newest story to every subscriber (checks delivery end to end).
 import { timingSafeEqual } from 'node:crypto';
 import { getNews } from '../lib/news.js';
 import { deliver, pushConfigured, takeNewStories } from '../lib/push.js';
@@ -28,6 +29,12 @@ export default async function handler(req, res) {
     const news = await getNews();
     if (!news.items.length) {
       res.status(502).json({ error: 'No news from the feeds right now' });
+      return;
+    }
+    // ?test=1 sends the newest story to every subscriber, to check that alerts arrive.
+    if (req.query?.test === '1') {
+      const delivery = await deliver(news.items.slice(0, 1));
+      res.status(200).json({ test: true, story: news.items[0].title, delivery });
       return;
     }
     const { baseline, fresh } = await takeNewStories(news.items);
